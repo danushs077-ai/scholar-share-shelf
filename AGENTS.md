@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Notes are read through `listNotes` (`src/lib/notes.functions.ts`) with the `["notes"]` query; search and filters run in the browser via `filterNotes` in `src/lib/notes.ts`. Why: the list is small and filtering stays instant and testable.
+- The allowed subjects, semesters and upload limits live in `src/lib/notes.ts` and are mirrored by CHECK constraints on `public.notes`. Why: one place to change, with the database refusing bad rows.
+- The `notes` storage bucket is private (the workspace blocks public buckets); files are opened with short-lived signed links from `src/lib/note-files.ts`. Why: public file URLs are not available.
+- Uploads run in the browser as the signed-in user (file to `<user id>/…` in the bucket, then the row), under `src/routes/_authenticated/`. Why: access rules, not app code, decide who may upload.
+- `AuthProvider` in `src/hooks/use-auth.tsx` holds the only auth-state listener. Why: more listeners thrash the router and cache.
+- Filter state on `/browse` lives in the URL (`q`, `subject`, `semester`). Why: filtered views can be shared and survive reloads.
